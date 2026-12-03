@@ -1,0 +1,149 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source("./");
+
+@theme inline {
+  --spacing: 4px;
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-positive: #2f6f4f;
+  --color-hover: var(--hover);
+  --color-link: var(--link);
+  --color-nav: #050f36;
+  --color-violet: #5b16d6;
+  --font-narrow: 'PT Sans Narrow', 'PT Sans', Arial, sans-serif;
+}
+
+@custom-variant compact (@media (max-width: 700px));
+@custom-variant isu-compact (@media (max-width: 820px));
+@custom-variant dialog-compact (@media (max-width: 420px));
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --paper: #f7f5f0;
+    --ink: #1f1e1b;
+    --muted: #77726a;
+    --line: #dcd7cc;
+    --accent: #c8441b;
+    --hover: #eeeae1;
+    --link: #80503f;
+    --font: 'PT Sans', 'Segoe UI', Arial, sans-serif;
+    --control-radius: 2px;
+    --floor-radius: 0;
+    --floor-border: var(--ink);
+    --button-border: var(--ink);
+    --primary: var(--ink);
+    --primary-hover: #3a3833;
+    --search-hover: #f1eee7;
+    --room-radius: 0;
+    --card-accent: var(--accent);
+    --dialog-accent: var(--accent);
+    --dialog-bg: var(--paper);
+    --dialog-radius: 2px;
+    --dialog-backdrop: rgb(31 30 27 / 55%);
+  }
+
+  .app-isu {
+    --paper: #f6f6f6;
+    --ink: #17213a;
+    --muted: #596275;
+    --line: #dedfe6;
+    --accent: #b51e34;
+    --hover: #eef0f6;
+    --link: #2164a2;
+    --control-radius: 4px;
+    --floor-radius: 4px;
+    --floor-border: var(--line);
+    --button-border: var(--line);
+    --primary: var(--color-nav);
+    --primary-hover: #202a50;
+    --search-hover: var(--hover);
+    --room-radius: 5px;
+    --card-accent: #ff414b;
+    --dialog-accent: var(--color-violet);
+    --dialog-bg: white;
+    --dialog-radius: 5px;
+    --dialog-backdrop: rgb(5 15 54 / 58%);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body, #root { height: 100%; font: 15px/1.4 var(--font); color: var(--ink); background: var(--paper); }
+  button, input, select, textarea { font: inherit; color: inherit; }
+}
+
+@layer components {
+  .stack { @apply flex flex-col gap-2; }
+  .label { @apply text-[12px] text-muted; }
+  .hint { @apply text-[13px] text-muted; }
+  .error { @apply text-[14px] text-accent; }
+  .swatch { @apply size-3 shrink-0 border; }
+
+  .input { @apply h-9 w-full rounded-(--control-radius) border border-line bg-white px-2.5 focus:border-ink focus:outline-none; }
+  select.input { @apply cursor-pointer; }
+  .btn { @apply h-9 cursor-pointer rounded-(--control-radius) border border-(--button-border) bg-white px-3.5 whitespace-nowrap hover:bg-hover disabled:cursor-default disabled:opacity-35; }
+  .btn-primary { @apply border-(--primary) bg-(--primary) text-white hover:bg-(--primary-hover); }
+  .icon-btn { @apply size-7 shrink-0 cursor-pointer border-0 bg-transparent text-[20px]/none text-muted hover:text-ink; }
+  .link-btn { @apply cursor-pointer border-0 bg-transparent text-[13px] text-muted underline underline-offset-3 hover:text-ink; }
+
+  .tab { @apply -mb-px cursor-pointer border-0 border-b-2 border-transparent bg-transparent pb-2 text-muted hover:text-ink; }
+  .tab[aria-pressed="true"] { @apply border-ink font-bold text-ink; }
+  .app-isu .tab { @apply m-0 border-b border-[#303a61] px-4 py-3 text-left text-[#d3d9ee] hover:bg-[#202a50] hover:text-white isu-compact:px-3 isu-compact:py-2.5; }
+  .app-isu .tab[aria-pressed="true"] { @apply border-transparent bg-(--card-accent) text-nav; }
+
+  .floor { @apply h-[34px] w-[38px] cursor-pointer border-0 border-r border-(--floor-border) bg-white font-bold last:border-r-0 hover:bg-hover; }
+  .floor[aria-pressed="true"] { @apply bg-ink text-white; }
+
+  .room-image { @apply block w-full rounded-[5px] bg-paper object-contain; }
+  .room-photo-empty { @apply rounded-[5px] border border-dashed border-line bg-paper px-2.5 py-5 text-center text-[13px] text-muted; }
+  .room-edit-dialog {
+    @apply fixed inset-0 m-auto max-h-[calc(100dvh-24px)] w-[min(520px,calc(100%-24px))] rounded-(--dialog-radius) border border-line border-t-[3px] border-t-(--dialog-accent) bg-(--dialog-bg) text-ink;
+  }
+  .room-edit-dialog::backdrop { background: var(--dialog-backdrop); }
+
+  .stop-mark { @apply flex size-6 shrink-0 items-center justify-center border border-ink text-[13px] font-bold; }
+  .stop-mark.from { @apply border-positive bg-positive text-white; }
+  .stop-mark.to { @apply border-accent bg-accent text-white; }
+  .step { @apply relative flex cursor-pointer items-baseline gap-2.5 pb-3 pl-[30px] last:pb-0; counter-increment: step; }
+  .step::before {
+    @apply absolute top-px left-0 size-5 rounded-full border border-ink bg-white text-center text-[11px]/[18px] font-bold;
+    content: counter(step);
+  }
+  .step::after { @apply absolute top-[22px] bottom-0.5 left-2.5 border-l border-dashed border-line; content: ''; }
+  .step:last-child::after { display: none; }
+  .step-start::before { @apply border-positive bg-positive text-white; }
+  .step-end::before { @apply border-accent bg-accent text-white; }
+  .step-stair .step-label { @apply font-bold; }
+  .step:hover .step-label { @apply underline underline-offset-3; }
+  .step.current .step-floor { @apply font-bold text-ink; }
+}
+
+.leaflet-control-attribution { display: none; }
+.leaflet-container { font-family: var(--font); }
+.map { height: 100%; width: 100%; background: #e9e6df; }
+.tiles { filter: grayscale(1) contrast(.9) brightness(1.05); opacity: .55; }
+
+.room-label {
+  display: none;
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  font: 700 11px/1 var(--font);
+  color: #4a4740;
+}
+.room-label::before { display: none; }
+.labels-on .room-label { display: block; }
+
+.pin {
+  @apply flex size-6 items-center justify-center rounded-full border-2 border-white bg-(--pin) text-white shadow-[0_1px_3px_rgb(0_0_0/.35)];
+  font: 700 12px/1 var(--font);
+}
+
+.stair-marker {
+  @apply cursor-pointer rounded-[2px] bg-ink text-center whitespace-nowrap text-white hover:bg-accent;
+  font: 700 12px/22px var(--font);
+}
